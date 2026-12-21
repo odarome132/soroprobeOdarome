@@ -100,7 +100,10 @@ func renderTrace(bw *bufWriter, s styler, frames []*probe.TraceFrame, depth int)
 		pad := strings.Repeat("  ", depth+1)
 		args := make([]string, len(f.Args))
 		for i, a := range f.Args {
-			text, _ := json.Marshal(a)
+			text, err := json.Marshal(a)
+			if err != nil {
+				text = []byte(fmt.Sprintf("%v", a))
+			}
 			if i < len(f.ArgNames) {
 				args[i] = f.ArgNames[i] + ": " + string(text)
 			} else {
@@ -113,7 +116,10 @@ func renderTrace(bw *bufWriter, s styler, frames []*probe.TraceFrame, depth int)
 		case f.Error != "":
 			bw.printf("%s  %s %s\n", pad, s.red("error"), f.Error)
 		case f.Returned:
-			text, _ := json.Marshal(f.Return)
+			text, err := json.Marshal(f.Return)
+			if err != nil {
+				text = []byte(fmt.Sprintf("%v", f.Return))
+			}
 			bw.printf("%s  %s %s\n", pad, s.dim("->"), text)
 		}
 	}
